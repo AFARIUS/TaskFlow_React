@@ -1,6 +1,6 @@
-export const tasks = [
+export const initialTasks = [
     {
-        id: 1,
+        id: 'task-1',
         title: 'Подготовить список врагов для игры (собств.)',
         project: 'Учебный проект',
         status: 'В работе',
@@ -8,7 +8,7 @@ export const tasks = [
         dueDate: '2026-09-20',
     },
     {
-        id: 2,
+        id: 'task-2',
         title: 'Разобраться с компонентами React',
         project: 'Обучение',
         status: 'Нужно сделать',
@@ -16,7 +16,7 @@ export const tasks = [
         dueDate: '2026-09-22',
     },
     {
-        id: 3,
+        id: 'task-3',
         title: 'Оформить README проекта',
         project: 'Учебный проект',
         status: 'Готово',
@@ -24,7 +24,7 @@ export const tasks = [
         dueDate: '2026-09-18',
     },
     {
-        id: 4,
+        id: 'task-4',
         title: 'Проверить мобильную версию',
         project: 'Интерфейс',
         status: 'Нужно сделать',
@@ -32,7 +32,7 @@ export const tasks = [
         dueDate: '2026-09-24',
     },
     {
-        id: 5,
+        id: 'task-5',
         title: 'Проверить работу игрового движка',
         project: 'Хобби',
         status: 'Нужно сделать',
@@ -40,7 +40,7 @@ export const tasks = [
         dueDate: '2026-11-29',
     },
     {
-        id: 6,
+        id: 'task-6',
         title: 'Подготовить итоговую документацию TaskFlow',
         project: 'TaskFlow',
         status: 'Нужно сделать',
