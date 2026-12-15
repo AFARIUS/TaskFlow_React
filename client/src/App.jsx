@@ -1,61 +1,92 @@
 import { useEffect, useState } from 'react';
-import Header from './components/Header.jsx';
+import { Route, Routes } from 'react-router-dom';
+
 import Sidebar from './components/Sidebar.jsx';
-import StatCard from './components/StatCard.jsx';
-import TaskCard from './components/TaskCard.jsx';
-import TaskForm from './components/TaskForm.jsx';
-import TaskToolbar from './components/TaskToolbar.jsx';
-import { initialTasks } from './data/tasks.js';
 
-const STORAGE_KEY = 'taskflow.tasks';
+import DashboardPage from './pages/DashboardPage.jsx';
+import TasksPage from './pages/TasksPage.jsx';
+import TaskDetailsPage from './pages/TaskDetailsPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
-function loadTasks() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    return initialTasks;
-  }
-  try {
-    return JSON.parse(saved);
-  } catch {
-    return initialTasks;
-  }
-}
+import {
+  getTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+} from './api/tasksApi.js';
 
 export default function App() {
-  const [tasks, setTasks] = useState(loadTasks);
+  const [tasks, setTasks] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Все');
+  const [priorityFilter, setPriorityFilter] = useState('Все');
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
+  async function loadTasks() {
+    setLoading(true);
+    setError('');
+
+    try {
+      const data = await getTasks();
+      setTasks(data);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(tasks)
-    );
-  }, [tasks]);
+    let active = true;
+
+    async function loadInitialTasks() {
+      try {
+        const data = await getTasks();
+
+        if (active) {
+          setTasks(data);
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(requestError.message);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadInitialTasks();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredTasks = tasks.filter((task) => {
     const normalizedSearch = search.trim().toLowerCase();
+
     const matchesSearch =
         task.title.toLowerCase().includes(normalizedSearch) ||
         task.project.toLowerCase().includes(normalizedSearch);
+
     const matchesStatus =
         statusFilter === 'Все' ||
         task.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
-  const totalCount = tasks.length;
-  const progressCount = tasks.filter(
-      (task) => task.status === 'В работе'
-  ).length;
-  const doneCount = tasks.filter(
-      (task) => task.status === 'Готово'
-  ).length;
-  const projectCount = new Set(
-      tasks.map((task) => task.project)
-  ).size;
+    const matchesPriority =
+        priorityFilter === 'Все' ||
+        task.priority === priorityFilter;
+
+    return matchesSearch && matchesStatus && matchesPriority;
+  });
 
   function openCreateForm() {
     setEditingTask(null);
@@ -68,155 +99,140 @@ export default function App() {
   }
 
   function closeForm() {
-    setEditingTask(null);
     setIsFormOpen(false);
+    setEditingTask(null);
   }
 
-  function handleSaveTask(taskData) {
-    if (editingTask) {
-      setTasks((currentTasks) =>
-          currentTasks.map((task) =>
-              task.id === editingTask.id
-                  ? { ...task, ...taskData }
-                  : task
-          )
-      );
+  async function handleSaveTask(taskData) {
+    setError('');
+
+    try {
+      if (editingTask) {
+        const updated = await updateTask(
+            editingTask.id,
+            taskData
+        );
+
+        setTasks((currentTasks) =>
+            currentTasks.map((task) =>
+                task.id === updated.id ? updated : task
+            )
+        );
+      } else {
+        const created = await createTask(taskData);
+
+        setTasks((currentTasks) => [
+          created,
+          ...currentTasks,
+        ]);
+      }
+
       closeForm();
-      return;
+    } catch (requestError) {
+      setError(requestError.message);
     }
-    const newTask = {
-      id: crypto.randomUUID(),
-      ...taskData,
-    };
-    setTasks((currentTasks) => [
-      newTask,
-      ...currentTasks,
-    ]);
-    closeForm();
   }
 
-  function handleDeleteTask(taskId) {
+  async function handleDeleteTask(taskId) {
     const confirmed = window.confirm(
         'Удалить эту задачу?'
     );
-    if (!confirmed) {
-      return;
+
+    if (!confirmed) return;
+
+    setError('');
+
+    try {
+      await deleteTask(taskId);
+
+      setTasks((currentTasks) =>
+          currentTasks.filter((task) => task.id !== taskId)
+      );
+    } catch (requestError) {
+      setError(requestError.message);
     }
-    setTasks((currentTasks) =>
-        currentTasks.filter((task) => task.id !== taskId)
-    );
   }
 
-  function handleStatusChange(taskId, status) {
-    setTasks((currentTasks) =>
-        currentTasks.map((task) =>
-            task.id === taskId
-                ? { ...task, status }
-                : task
-        )
-    );
+  async function handleStatusChange(taskId, status) {
+    setError('');
+
+    try {
+      const updated = await updateTask(taskId, { status });
+
+      setTasks((currentTasks) =>
+          currentTasks.map((task) =>
+              task.id === updated.id ? updated : task
+          )
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    }
   }
 
   function resetFilters() {
     setSearch('');
     setStatusFilter('Все');
-  }
-
-  function resetTasks() {
-    const confirmed = window.confirm(
-        'Вернуть исходные учебные задачи?'
-    );
-    if (!confirmed) {
-      return;
-    }
-    setTasks(initialTasks);
-    resetFilters();
+    setPriorityFilter('Все');
   }
 
   return (
       <div className="appShell">
         <Sidebar />
+
         <main className="content">
-          <Header onCreateTask={openCreateForm} />
-          <section
-              className="statsGrid"
-              aria-label="Статистика"
-          >
-            <StatCard
-                label="Всего задач"
-                value={totalCount}
-                note="Все текущие задачи"
+          <Routes>
+            <Route
+                path="/"
+                element={
+                  <DashboardPage
+                      tasks={tasks}
+                      loading={loading}
+                      error={error}
+                      onRetry={loadTasks}
+                      onStatusChange={handleStatusChange}
+                      onDelete={handleDeleteTask}
+                  />
+                }
             />
-            <StatCard
-                label="В работе"
-                value={progressCount}
-                note="Активные задачи"
+
+            <Route
+                path="/tasks"
+                element={
+                  <TasksPage
+                      filteredTasks={filteredTasks}
+                      loading={loading}
+                      error={error}
+                      search={search}
+                      statusFilter={statusFilter}
+                      priorityFilter={priorityFilter}
+                      isFormOpen={isFormOpen}
+                      editingTask={editingTask}
+                      onRetry={loadTasks}
+                      onSearchChange={setSearch}
+                      onStatusFilterChange={setStatusFilter}
+                      onPriorityFilterChange={setPriorityFilter}
+                      onResetFilters={resetFilters}
+                      onCreateTask={openCreateForm}
+                      onEditTask={openEditForm}
+                      onCloseForm={closeForm}
+                      onSaveTask={handleSaveTask}
+                      onDeleteTask={handleDeleteTask}
+                      onStatusChange={handleStatusChange}
+                  />
+                }
             />
-            <StatCard
-                label="Готово"
-                value={doneCount}
-                note="Завершенные задачи"
+
+            <Route
+                path="/tasks/:id"
+                element={<TaskDetailsPage />}
             />
-            <StatCard
-                label="Проектов"
-                value={projectCount}
-                note="Уникальные проекты"
+
+            <Route
+                path="*"
+                element={<NotFoundPage />}
             />
-          </section>
-          <section className="panel">
-            <div className="sectionHeading">
-              <div>
-                <p className="eyebrow">Фокус</p>
-                <h2>Задачи</h2>
-              </div>
-              <button
-                  className="ghostButton"
-                  type="button"
-                  onClick={resetTasks}
-              >
-                Исходные задачи
-              </button>
-            </div>
-            <TaskToolbar
-                search={search}
-                statusFilter={statusFilter}
-                onSearchChange={setSearch}
-                onStatusFilterChange={setStatusFilter}
-                onResetFilters={resetFilters}
-            />
-            <div className="resultLine">
-              Найдено задач: {filteredTasks.length}
-            </div>
-            <div className="taskList">
-              {filteredTasks.length > 0 ? (
-                  filteredTasks.map((task) => (
-                      <TaskCard
-                          key={task.id}
-                          task={task}
-                          onEdit={openEditForm}
-                          onDelete={handleDeleteTask}
-                          onStatusChange={handleStatusChange}
-                      />
-                  ))
-              ) : (
-                  <div className="emptyState">
-                    <strong>Задачи не найдены</strong>
-                    <span>
- Измените запрос или сбросьте фильтры.
- </span>
-                  </div>
-              )}
-            </div>
-          </section>
+          </Routes>
         </main>
-        {isFormOpen && (
-            <TaskForm
-                key={editingTask?.id ?? 'new-task'}
-                task={editingTask}
-                onSave={handleSaveTask}
-                onCancel={closeForm}
-            />
-        )}
       </div>
   );
 }

@@ -1,9 +1,14 @@
+import cors from 'cors';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import pool from './db/pool.js';
 
 const app = express();
 const PORT = 3000;
+
+app.use(cors({
+    origin: 'http://localhost:5173',
+}));
 
 app.use(express.json());
 

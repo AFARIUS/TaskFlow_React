@@ -559,3 +559,124 @@ h1 {
         width: 100%;
     }
 }
+
+/* Практическая работа 5 */
+
+.linkButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 14px;
+    text-decoration: none;
+}
+
+.taskActionLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    color: #334155;
+    text-decoration: none;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.loadingCard,
+.errorCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: white;
+}
+
+.loadingCard p,
+.errorCard p {
+    margin: 5px 0 0;
+    color: #64748b;
+}
+
+.errorCard {
+    border-color: #fecaca;
+    background: #fff7f7;
+}
+
+.spinner {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border: 3px solid #e5e7eb;
+    border-top-color: #4f46e5;
+    border-radius: 50%;
+    animation: taskflow-spin 0.8s linear infinite;
+}
+
+@keyframes taskflow-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.detailCard,
+.notFoundCard {
+    display: grid;
+    gap: 26px;
+    padding: 28px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: white;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.detailGrid div {
+    padding: 16px;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.detailGrid dt {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.detailGrid dd {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+.notFoundCard {
+    text-align: center;
+}
+
+@media (max-width: 720px) {
+    .detailGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .loadingCard,
+    .errorCard {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+    }
+}
