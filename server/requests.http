@@ -1,60 +1,93 @@
 @baseUrl = http://localhost:3000
 @taskId = 11111111-1111-4111-8111-111111111111
+@deleteTaskId = 33333333-3333-4333-8333-333333333333
 
-### Проверка сервера
+### Проверка сервера и PostgreSQL
 GET {{baseUrl}}/api/health
+
+
+### Получить статистику
+GET {{baseUrl}}/api/stats
+
 
 ### Получить все задачи
 GET {{baseUrl}}/api/tasks
 
+
 ### Фильтр по статусу
 GET {{baseUrl}}/api/tasks?status=Готово
+
 
 ### Фильтр по приоритету
 GET {{baseUrl}}/api/tasks?priority=Высокий
 
+
 ### Фильтр по проекту
-GET {{baseUrl}}/api/tasks?project=Учебный проект
+GET {{baseUrl}}/api/tasks?project=Учебный%20проект
+
 
 ### Получить одну задачу
 GET {{baseUrl}}/api/tasks/{{taskId}}
+
 
 ### Создать задачу
 POST {{baseUrl}}/api/tasks
 Content-Type: application/json
 
 {
-  "title": "Проверить REST API",
+  "title": "Подключить PostgreSQL",
   "project": "TaskFlow",
-  "description": "Проверка создания задачи через HTTP",
-  "status": "В работе",
+  "description": "Настроить постоянное хранение задач.",
+  "status": "Нужно сделать",
   "priority": "Высокий",
-  "dueDate": "2026-12-20"
+  "dueDate": "2026-12-30"
 }
 
-### Ошибка 400: пустое название
+
+### Ошибка 400: пустой title
 POST {{baseUrl}}/api/tasks
 Content-Type: application/json
 
 {
   "title": "",
-  "project": "TaskFlow"
+  "project": "TaskFlow",
+  "status": "Нужно сделать",
+  "priority": "Средний"
 }
 
-### Изменить название и приоритет
+
+### Изменить существующую задачу
 PATCH {{baseUrl}}/api/tasks/{{taskId}}
 Content-Type: application/json
 
 {
   "title": "Подготовить макет интерфейса",
+  "description": "Обновленное описание задачи.",
+  "status": "Готово",
   "priority": "Средний"
 }
 
-### Удалить задачу
-DELETE {{baseUrl}}/api/tasks/{{taskId}}
 
-### Ошибка 404: неизвестная задача
+### Изменить только описание
+PATCH {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "description": "Новое описание без изменения остальных полей."
+}
+
+
+### Удалить существующую задачу
+DELETE {{baseUrl}}/api/tasks/{{deleteTaskId}}
+
+
+### Ошибка 400: неправильный UUID
+GET {{baseUrl}}/api/tasks/abc
+
+
+### Ошибка 404: корректный UUID, но задачи нет
 GET {{baseUrl}}/api/tasks/00000000-0000-4000-8000-000000000000
+
 
 ### Ошибка 404: неизвестный endpoint
 GET {{baseUrl}}/api/unknown
