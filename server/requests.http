@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:3000
+@taskId = 11111111-1111-4111-8111-111111111111
+
+### Проверка сервера
+GET {{baseUrl}}/api/health
+
+### Получить все задачи
+GET {{baseUrl}}/api/tasks
+
+### Фильтр по статусу
+GET {{baseUrl}}/api/tasks?status=Готово
+
+### Фильтр по приоритету
+GET {{baseUrl}}/api/tasks?priority=Высокий
+
+### Фильтр по проекту
+GET {{baseUrl}}/api/tasks?project=Учебный проект
+
+### Получить одну задачу
+GET {{baseUrl}}/api/tasks/{{taskId}}
+
+### Создать задачу
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Проверить REST API",
+  "project": "TaskFlow",
+  "description": "Проверка создания задачи через HTTP",
+  "status": "В работе",
+  "priority": "Высокий",
+  "dueDate": "2026-12-20"
+}
+
+### Ошибка 400: пустое название
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "",
+  "project": "TaskFlow"
+}
+
+### Изменить название и приоритет
+PATCH {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Подготовить макет интерфейса",
+  "priority": "Средний"
+}
+
+### Удалить задачу
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+
+### Ошибка 404: неизвестная задача
+GET {{baseUrl}}/api/tasks/00000000-0000-4000-8000-000000000000
+
+### Ошибка 404: неизвестный endpoint
+GET {{baseUrl}}/api/unknown
