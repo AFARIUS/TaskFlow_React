@@ -1,14 +1,15 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-import dns from 'node:dns'
-dns.setDefaultResultOrder('verbatim')
+import dns from 'node:dns';
 
-// https://vite.dev/config/
+dns.setDefaultResultOrder('verbatim');
+
 export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
   plugins: [react()],
-})
+
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+  },
+});
